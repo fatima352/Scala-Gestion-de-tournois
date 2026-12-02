@@ -1,9 +1,9 @@
 // Vue Classement (CLA-04). Propriétaire : Personne 4.
 // Affiche le classement calculé par le domaine (Standings), sans aucun calcul ici.
-// Mise en page et couleurs : maquette Figma « Écran 4 – Classement », palette « Papier et terracotta ».
+// Mise en page : maquette Figma « Écran 4 – Classement ». Tout le style est dans style.css
+// (section « Classement ») : ce fichier ne fait que poser des classes CSS.
 package tournoi.ui
 
-import scalafx.geometry.{Insets, Pos}
 import scalafx.scene.Node
 import scalafx.scene.control.Label
 import scalafx.scene.layout.{HBox, Region, VBox}
@@ -15,57 +15,47 @@ import tournoi.model.{StandingRow, Tournament}
   */
 class StandingsView:
 
-  // Couleurs de la palette.
-  private val ink = "#1F2A2E"
-  private val secondary = "#5E6B6F"
-  private val fir = "#2F6F62"
-  private val firDark = "#1F5248"
-  private val firTint = "#E3EFEA"
-  private val surface = "#FFFFFF"
-  private val strongLine = "#CFC8BB"
-  private val thinLine = "#E2DDD3"
-
-  // Largeur de chaque colonne, comme dans la maquette.
-  private case class Column(title: String, width: Double, alignment: Pos)
+  // Une colonne : son titre et sa classe CSS (largeur et alignement).
+  private case class Column(title: String, cssClass: String)
 
   private val columns = List(
-    Column("Rang", 60, Pos.Center),
-    Column("Équipe", 430, Pos.CenterLeft),
-    Column("J", 60, Pos.Center),
-    Column("V", 60, Pos.Center),
-    Column("D", 60, Pos.Center),
-    Column("BP", 70, Pos.Center),
-    Column("BC", 70, Pos.Center),
-    Column("Diff", 80, Pos.Center),
-    Column("Pts", 68, Pos.Center)
+    Column("Rang", "col-rank"),
+    Column("Équipe", "col-team"),
+    Column("J", "col-stat"),
+    Column("V", "col-stat"),
+    Column("D", "col-stat"),
+    Column("BP", "col-goals"),
+    Column("BC", "col-goals"),
+    Column("Diff", "col-diff"),
+    Column("Pts", "col-points")
   )
 
-  private def cell(text: String, column: Column, textStyle: String): Label =
+  // Classe CSS du texte de chaque colonne dans une ligne d'équipe.
+  private val rowTextClasses = List(
+    "standings-rank",
+    "standings-team",
+    "standings-cell",
+    "standings-cell",
+    "standings-cell",
+    "standings-cell",
+    "standings-cell",
+    "standings-cell",
+    "standings-points"
+  )
+
+  private def label(text: String, cssClasses: List[String]): Label =
     new Label(text):
-      minWidth = column.width
-      prefWidth = column.width
-      alignment = column.alignment
-      style = textStyle
+      styleClass ++= cssClasses
 
-  private def textStyle(color: String, size: Int, bold: Boolean): String =
-    val weight = if bold then "bold" else "normal"
-    s"-fx-text-fill: $color; -fx-font-size: ${size}px; -fx-font-weight: $weight;"
-
-  private def lineStyle(background: String, bottomLine: String): String =
-    s"-fx-background-color: $background; -fx-border-color: transparent transparent $bottomLine transparent;"
-
-  private def tableLine(cells: List[Label], lineHeight: Double, lineCss: String): HBox =
+  private def tableLine(cells: List[Label], cssClasses: List[String]): HBox =
     new HBox:
       children = cells
-      alignment = Pos.CenterLeft
-      padding = Insets(0, 0, 0, 12)
-      minHeight = lineHeight
-      prefHeight = lineHeight
-      style = lineCss
+      styleClass ++= cssClasses
 
   private def headerLine: HBox =
-    val cells = columns.map(column => cell(column.title, column, textStyle(secondary, 12, false)))
-    tableLine(cells, 32, lineStyle("transparent", strongLine))
+    val cells =
+      columns.map(column => label(column.title, List(column.cssClass, "standings-header-cell")))
+    tableLine(cells, List("standings-header"))
 
   // Affichage du signe pour une différence positive, comme « +29 » dans la maquette.
   private def signed(value: Int): String =
@@ -84,53 +74,34 @@ class StandingsView:
       row.points.toString
     )
 
-  // Style de chaque colonne : rang en vert si qualifié, équipe en encre, points en gras.
-  private def rowStyles(qualified: Boolean): List[String] =
-    val rank = textStyle(if qualified then firDark else secondary, 14, true)
-    val team = textStyle(ink, 14, false)
-    val stat = textStyle(secondary, 14, false)
-    val points = textStyle(ink, 14, true)
-    List(rank, team, stat, stat, stat, stat, stat, stat, points)
-
   private def rowLine(row: StandingRow, qualified: Boolean): HBox =
     val cells = rowTexts(row)
-      .zip(rowStyles(qualified))
-      .zip(columns)
-      .map { case ((text, css), column) => cell(text, column, css) }
-    tableLine(cells, 38, lineStyle(if qualified then firTint else "transparent", thinLine))
+      .zip(columns.zip(rowTextClasses))
+      .map { case (text, (column, textClass)) => label(text, List(column.cssClass, textClass)) }
+    val lineClasses =
+      if qualified then List("standings-row", "standings-row-qualified")
+      else List("standings-row")
+    tableLine(cells, lineClasses)
 
-  private val title = new Label("Classement"):
-    style = textStyle(ink, 20, true)
+  private val title = label("Classement", List("screen-title"))
 
-  private val subtitle = new Label:
-    style = textStyle(secondary, 13, false)
+  private val subtitle = label("", List("subtitle"))
 
   private val table = new VBox:
-    padding = Insets(16, 0, 0, 0)
+    styleClass += "standings-table"
 
   private val legendSquare = new Region:
-    minWidth = 14
-    minHeight = 14
-    maxWidth = 14
-    maxHeight = 14
-    style =
-      s"-fx-background-color: $firTint; -fx-border-color: $fir; -fx-background-radius: 3; -fx-border-radius: 3;"
+    styleClass += "standings-legend-square"
 
-  private val legendText = new Label:
-    style = textStyle(secondary, 12, false)
+  private val legendText = label("", List("standings-legend-text"))
 
   private val legend = new HBox:
-    spacing = 8
-    alignment = Pos.CenterLeft
-    padding = Insets(16, 0, 0, 0)
+    styleClass += "standings-legend"
     children = List(legendSquare, legendText)
 
   /** Carte blanche à placer dans l'onglet Classement. */
   val content: Node = new VBox:
-    spacing = 4
-    padding = Insets(25)
-    style =
-      s"-fx-background-color: $surface; -fx-background-radius: 12; -fx-border-color: $thinLine; -fx-border-radius: 12;"
+    styleClass ++= List("card", "standings-card")
     children = List(title, subtitle, table, legend)
 
   /** Redessine la vue à partir du tournoi : sous-titre, lignes du classement, surlignage des
