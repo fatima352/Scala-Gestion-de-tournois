@@ -1,4 +1,4 @@
-// Ajout et modification des équipes avec validation du nom (INS-01, INS-02).
+// Ajout, modification et suppression des équipes (INS-01 à INS-03).
 package tournoi.domain
 
 import java.util.Locale
@@ -8,9 +8,12 @@ object Teams:
   private val maxTeams = 12
 
   private val wrongStage = TournamentError(ErrorKind.WrongStage, "Les inscriptions sont fermées.")
-  private val invalidName = TournamentError(ErrorKind.InvalidName, "Le nom doit contenir de 2 à 30 caractères.")
-  private val duplicateName = TournamentError(ErrorKind.DuplicateName, "Ce nom d’équipe est déjà utilisé.")
-  private val tooManyTeams = TournamentError(ErrorKind.TeamCount, s"Le tournoi accepte au maximum $maxTeams équipes.")
+  private val invalidName =
+    TournamentError(ErrorKind.InvalidName, "Le nom doit contenir de 2 à 30 caractères.")
+  private val duplicateName =
+    TournamentError(ErrorKind.DuplicateName, "Ce nom d’équipe est déjà utilisé.")
+  private val tooManyTeams =
+    TournamentError(ErrorKind.TeamCount, s"Le tournoi accepte au maximum $maxTeams équipes.")
   private val unknownTeam = TournamentError(ErrorKind.TeamNotFound, "Équipe introuvable.")
 
   private def normalize(name: String): String = name.strip().toLowerCase(Locale.ROOT)
@@ -39,10 +42,10 @@ object Teams:
       val nextId = tournament.teams.map(_.id).maxOption.getOrElse(0) + 1
       tournament.copy(teams = tournament.teams :+ Team(nextId, validName, players))
 
-  /** Modifie le nom et les joueurs d’une équipe en conservant son identifiant et sa place.
-  * Renvoie une erreur si les inscriptions sont fermées, si l’équipe est introuvable
-  * ou si le nom est invalide ou déjà pris (INS-02).
-  */
+  /** Modifie le nom et les joueurs d’une équipe en conservant son identifiant et sa place. Renvoie
+    * une erreur si les inscriptions sont fermées, si l’équipe est introuvable ou si le nom est
+    * invalide ou déjà pris (INS-02).
+    */
   def updateTeam(
       tournament: Tournament,
       id: Int,
@@ -59,3 +62,12 @@ object Teams:
         if current.id == id then updatedTeam else current
       }
       tournament.copy(teams = updatedTeams)
+
+  /** Supprime l’équipe pendant les inscriptions (INS-03). Renvoie une erreur si les inscriptions
+    * sont fermées ou si l’équipe est introuvable.
+    */
+  def removeTeam(tournament: Tournament, id: Int): Either[TournamentError, Tournament] =
+    for
+      _ <- Either.cond(tournament.stage == Stage.Registration, (), wrongStage)
+      _ <- tournament.teams.find(_.id == id).toRight(unknownTeam)
+    yield tournament.copy(teams = tournament.teams.filterNot(_.id == id))
