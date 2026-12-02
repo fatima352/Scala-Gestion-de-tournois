@@ -1,11 +1,14 @@
-// Chargement au démarrage et fermeture de la sauvegarde (SOC-04).
+// Fenêtre principale et cycle de vie de la sauvegarde (SOC-04, SOC-05).
 package tournoi.app
 
 import java.util.concurrent.atomic.AtomicReference
+import scalafx.Includes.*
 import scalafx.application.{JFXApp3, Platform}
-import scalafx.scene.Scene
-import scalafx.scene.control.Alert
-import tournoi.model.Tournament
+import scalafx.scene.{Node, Scene}
+import scalafx.scene.control.{Alert, Label, Tab, TabPane}
+import scalafx.scene.layout.{Priority, VBox}
+import tournoi.model.{Stage, Tournament}
+import tournoi.ui.StandingsView
 
 object Main extends JFXApp3:
   private val writer = new AtomicReference(Option.empty[Storage.Writer])
@@ -18,6 +21,17 @@ object Main extends JFXApp3:
     alert.showAndWait()
     ()
 
+  private def stageLabel(stage: Stage): String = stage match
+    case Stage.Registration => "Inscriptions"
+    case Stage.GroupStage   => "Poule"
+    case Stage.Knockout     => "Phases finales"
+    case Stage.Finished     => "Terminé"
+
+  private def screenTab(name: String, view: Node): Tab = new Tab:
+    text = name
+    closable = false
+    content = view
+
   private def open(tournament: Tournament): Unit =
     val storage = new Storage.Writer(
       Storage.defaultPath,
@@ -29,10 +43,46 @@ object Main extends JFXApp3:
     writer.set(Some(storage))
 
     val state = new AppState(tournament, storage.enqueue)
+    val standings = new StandingsView
+
+    val heading = new Label:
+      styleClass += "screen-title"
+
+    val step = new Label:
+      styleClass += "subtitle"
+
+    val navigation = new TabPane:
+      tabs ++= List(
+        screenTab("Équipes", new Label("Inscriptions en cours de développement.")),
+        screenTab("Calendrier", new Label("Calendrier en cours de développement.")),
+        screenTab("Scores", new Label("Saisie des scores en cours de développement.")),
+        screenTab("Classement", standings.content),
+        screenTab("Phases finales", new Label("Phases finales en cours de développement."))
+      )
 
     stage = new JFXApp3.PrimaryStage:
-      title = state.current.name
-      scene = new Scene(800, 600)
+      resizable = true
+      scene = new Scene:
+        stylesheets = Option(Main.getClass.getResource("/style.css"))
+          .map(_.toExternalForm)
+          .toList
+        root = new VBox:
+          children = List(heading, step, navigation)
+          VBox.setVgrow(navigation, Priority.Always)
+
+    def refresh(): Unit =
+      val current = state.current
+      stage.title = current.name
+      heading.text = current.name
+      step.text = s"Étape : ${stageLabel(current.stage)}"
+      standings.refresh(current)
+
+    state.subscribe(() =>
+      Platform.runLater(new Runnable:
+        override def run(): Unit = refresh()
+      )
+    )
+    refresh()
 
   /** Charge le tournoi avant d’ouvrir la fenêtre (SOC-04). */
   override def start(): Unit =
