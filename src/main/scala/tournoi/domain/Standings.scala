@@ -118,3 +118,10 @@ object Standings:
   def qualifiedCount(teamCount: Int): Int =
     if teamCount >= minTeamsForQuarterFinals then qualifiedForQuarterFinals
     else qualifiedForSemiFinals
+
+  /** Nom du premier tour du tableau atteint par les qualifiés, pour l'affichage : « demi-finales »
+    * avec 4 qualifiés, « quarts de finale » avec 8. Aucune erreur possible. CLA-03, CLA-04.
+    */
+  def qualificationRound(teamCount: Int): String =
+    if qualifiedCount(teamCount) == qualifiedForQuarterFinals then "quarts de finale"
+    else "demi-finales"
