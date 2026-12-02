@@ -48,3 +48,43 @@ class TeamsSuite extends FunSuite:
 
     assertEquals(Teams.addTeam(started, "Lions").left.map(_.kind), Left(ErrorKind.WrongStage))
   }
+
+  test("modifie une équipe en conservant son identifiant et sa place dans la liste") {
+    val lions = Team(5, "Lions", Nil)
+    val tournament = registered.copy(teams = registered.teams :+ lions)
+    val expected = tournament.copy(teams = List(Team(4, "TIGRES", List("Ana")), lions))
+
+    assertEquals(
+      Teams.updateTeam(tournament, 4, "  TIGRES  ", List("Ana")),
+      Right(expected)
+    )
+  }
+
+  test("refuse un nom invalide ou déjà pris par une autre équipe") {
+    val tournament = registered.copy(teams = registered.teams :+ Team(5, "Lions", Nil))
+
+    assertEquals(
+      Teams.updateTeam(tournament, 4, " L ", Nil).left.map(_.kind),
+      Left(ErrorKind.InvalidName)
+    )
+    assertEquals(
+      Teams.updateTeam(tournament, 4, " LIONS ", Nil).left.map(_.kind),
+      Left(ErrorKind.DuplicateName)
+    )
+  }
+
+  test("signale une équipe introuvable avant de valider le nom") {
+    assertEquals(
+      Teams.updateTeam(registered, 999, "", Nil).left.map(_.kind),
+      Left(ErrorKind.TeamNotFound)
+    )
+  }
+
+  test("refuse la modification après la fermeture des inscriptions") {
+    val started = registered.copy(stage = Stage.GroupStage)
+
+    assertEquals(
+      Teams.updateTeam(started, 4, "Lions", Nil).left.map(_.kind),
+      Left(ErrorKind.WrongStage)
+    )
+  }
