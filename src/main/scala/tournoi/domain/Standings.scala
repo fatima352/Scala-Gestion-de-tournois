@@ -12,6 +12,11 @@ object Standings:
 
   private val pointsPerWin = 3
 
+  // Seuils du tableau de qualification de la spec : 4 à 9 équipes -> 4, 10 à 12 équipes -> 8.
+  private val minTeamsForQuarterFinals = 10
+  private val qualifiedForSemiFinals = 4
+  private val qualifiedForQuarterFinals = 8
+
   // Le résultat d'un match vu par une seule équipe.
   private case class TeamResult(teamId: Int, goalsFor: Int, goalsAgainst: Int)
 
@@ -105,3 +110,11 @@ object Standings:
       .flatMap(breakTie(groupMatches(tournament)))
       .zipWithIndex
       .map((row, index) => row.copy(rank = index + 1))
+
+  /** Nombre d'équipes qualifiées pour le tableau selon le nombre d'équipes inscrites : 4 jusqu'à 9
+    * équipes (demi-finales), 8 à partir de 10 équipes (quarts de finale). Aucune erreur possible :
+    * le nombre d'équipes (4 à 12) est vérifié par les inscriptions. CLA-03.
+    */
+  def qualifiedCount(teamCount: Int): Int =
+    if teamCount >= minTeamsForQuarterFinals then qualifiedForQuarterFinals
+    else qualifiedForSemiFinals

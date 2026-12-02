@@ -1,6 +1,6 @@
 package tournoi.domain
 
-import tournoi.domain.Standings.{goalDifference, standings}
+import tournoi.domain.Standings.{goalDifference, qualifiedCount, standings}
 import tournoi.model.{Match, Phase, Score, Stage, StandingRow, Team, Tournament}
 
 class StandingsSuite extends munit.FunSuite:
@@ -173,4 +173,20 @@ class StandingsSuite extends munit.FunSuite:
       standings(tournament(fourTeams, matches)).map(r => (r.rank, r.team.name)),
       List((1, "Charlie"), (2, "Delta"), (3, "Alpha"), (4, "Bravo"))
     )
+  }
+
+  test("4 équipes : 4 qualifiés, tout le monde se qualifie") {
+    assertEquals(qualifiedCount(4), 4)
+  }
+
+  test("9 équipes : 4 qualifiés") {
+    assertEquals(qualifiedCount(9), 4)
+  }
+
+  test("10 équipes : 8 qualifiés") {
+    assertEquals(qualifiedCount(10), 8)
+  }
+
+  test("12 équipes : 8 qualifiés") {
+    assertEquals(qualifiedCount(12), 8)
   }
