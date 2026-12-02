@@ -1,6 +1,6 @@
 package tournoi.domain
 
-import tournoi.domain.Standings.{goalDifference, qualifiedCount, standings}
+import tournoi.domain.Standings.{goalDifference, qualificationRound, qualifiedCount, standings}
 import tournoi.model.{Match, Phase, Score, Stage, StandingRow, Team, Tournament}
 
 class StandingsSuite extends munit.FunSuite:
@@ -189,4 +189,20 @@ class StandingsSuite extends munit.FunSuite:
 
   test("12 équipes : 8 qualifiés") {
     assertEquals(qualifiedCount(12), 8)
+  }
+
+  test("4 équipes : les qualifiés vont en demi-finales") {
+    assertEquals(qualificationRound(4), "demi-finales")
+  }
+
+  test("9 équipes : les qualifiés vont en demi-finales") {
+    assertEquals(qualificationRound(9), "demi-finales")
+  }
+
+  test("10 équipes : les qualifiés vont en quarts de finale") {
+    assertEquals(qualificationRound(10), "quarts de finale")
+  }
+
+  test("12 équipes : les qualifiés vont en quarts de finale") {
+    assertEquals(qualificationRound(12), "quarts de finale")
   }
