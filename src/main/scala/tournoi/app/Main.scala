@@ -8,7 +8,7 @@ import scalafx.scene.{Node, Scene}
 import scalafx.scene.control.{Alert, Label, Tab, TabPane}
 import scalafx.scene.layout.{Priority, VBox}
 import tournoi.model.{Stage, Tournament}
-import tournoi.ui.StandingsView
+import tournoi.ui.{StandingsView, TeamsView}
 
 object Main extends JFXApp3:
   private val writer = new AtomicReference(Option.empty[Storage.Writer])
@@ -43,6 +43,7 @@ object Main extends JFXApp3:
     writer.set(Some(storage))
 
     val state = new AppState(tournament, storage.enqueue)
+    val teams = new TeamsView(state)
     val standings = new StandingsView
 
     val heading = new Label:
@@ -53,7 +54,7 @@ object Main extends JFXApp3:
 
     val navigation = new TabPane:
       tabs ++= List(
-        screenTab("Équipes", new Label("Inscriptions en cours de développement.")),
+        screenTab("Équipes", teams.content),
         screenTab("Calendrier", new Label("Calendrier en cours de développement.")),
         screenTab("Scores", new Label("Saisie des scores en cours de développement.")),
         screenTab("Classement", standings.content),
@@ -75,6 +76,7 @@ object Main extends JFXApp3:
       stage.title = current.name
       heading.text = current.name
       step.text = s"Étape : ${stageLabel(current.stage)}"
+      teams.refresh(current)
       standings.refresh(current)
 
     state.subscribe(() =>
