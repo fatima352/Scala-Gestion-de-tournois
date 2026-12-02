@@ -82,3 +82,95 @@ class StandingsSuite extends munit.FunSuite:
   test("différence de buts négative") {
     assertEquals(statsOf(twoMatches, bravo).map(goalDifference), Some(-2))
   }
+
+  def ranking(t: Tournament): List[String] =
+    standings(t).map(_.team.name)
+
+  test("aucun match joué : ordre alphabétique sans tenir compte de la casse") {
+    val teams = List(
+      Team(1, "delta", Nil),
+      Team(2, "Alpha", Nil),
+      Team(3, "charlie", Nil),
+      Team(4, "Bravo", Nil)
+    )
+    assertEquals(ranking(tournament(teams, Nil)), List("Alpha", "Bravo", "charlie", "delta"))
+  }
+
+  test("les points passent avant tout") {
+    val matches = List(played(1, delta, alpha, 1, 0), played(2, charlie, bravo, 1, 0))
+    assertEquals(
+      ranking(tournament(fourTeams, matches)),
+      List("Charlie", "Delta", "Alpha", "Bravo")
+    )
+  }
+
+  test("à points égaux, départage par différence de buts") {
+    val matches = List(played(1, alpha, charlie, 1, 0), played(2, bravo, delta, 5, 0))
+    assertEquals(
+      ranking(tournament(fourTeams, matches)),
+      List("Bravo", "Alpha", "Charlie", "Delta")
+    )
+  }
+
+  test("à points et différence égaux, départage par buts marqués") {
+    val matches = List(played(1, alpha, charlie, 1, 0), played(2, bravo, delta, 3, 2))
+    assertEquals(
+      ranking(tournament(fourTeams, matches)),
+      List("Bravo", "Alpha", "Delta", "Charlie")
+    )
+  }
+
+  test("2 équipes à égalité parfaite : le vainqueur de la confrontation directe passe devant") {
+    val matches = List(
+      played(1, bravo, alpha, 2, 1),
+      played(2, alpha, charlie, 3, 0),
+      played(3, alpha, delta, 2, 0),
+      played(4, bravo, charlie, 4, 0),
+      played(5, delta, bravo, 1, 0),
+      played(6, charlie, delta, 1, 0)
+    )
+    assertEquals(
+      ranking(tournament(fourTeams, matches)),
+      List("Bravo", "Alpha", "Delta", "Charlie")
+    )
+  }
+
+  test("2 équipes à égalité sans confrontation jouée : ordre alphabétique") {
+    val matches = List(played(1, alpha, charlie, 1, 0), played(2, bravo, delta, 1, 0))
+    assertEquals(
+      ranking(tournament(fourTeams, matches)),
+      List("Alpha", "Bravo", "Charlie", "Delta")
+    )
+  }
+
+  test("la confrontation directe ignore les matchs du tableau") {
+    val matches = List(
+      played(1, alpha, charlie, 1, 0),
+      played(2, bravo, delta, 1, 0),
+      Match(3, Phase.SemiFinal, 1, bravo.id, alpha.id, Some(Score(3, 0)))
+    )
+    assertEquals(
+      ranking(tournament(fourTeams, matches)),
+      List("Alpha", "Bravo", "Charlie", "Delta")
+    )
+  }
+
+  test("3 équipes à égalité parfaite : ordre alphabétique malgré les confrontations") {
+    val matches = List(
+      played(1, charlie, alpha, 1, 0),
+      played(2, alpha, bravo, 1, 0),
+      played(3, bravo, charlie, 1, 0)
+    )
+    assertEquals(
+      ranking(tournament(fourTeams.reverse, matches)),
+      List("Alpha", "Bravo", "Charlie", "Delta")
+    )
+  }
+
+  test("les rangs vont de 1 à n dans l'ordre du classement") {
+    val matches = List(played(1, delta, alpha, 1, 0), played(2, charlie, bravo, 1, 0))
+    assertEquals(
+      standings(tournament(fourTeams, matches)).map(r => (r.rank, r.team.name)),
+      List((1, "Charlie"), (2, "Delta"), (3, "Alpha"), (4, "Bravo"))
+    )
+  }
