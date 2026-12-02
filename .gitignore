@@ -4,3 +4,20 @@
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
+
+# sbt
+target/
+project/target/
+project/project/
+.bsp/
+.bloop/
+.metals/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Données du tournoi créées à l'exécution
+data/tournoi.json
+data/tournoi.json.tmp
