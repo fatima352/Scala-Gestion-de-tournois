@@ -1,11 +1,12 @@
-// Ajout, modification et suppression des équipes (INS-01 à INS-03).
+// Gestion et consultation des équipes inscrites (INS-01 à INS-04).
 package tournoi.domain
 
 import java.util.Locale
 import tournoi.model.{ErrorKind, Stage, Team, Tournament, TournamentError}
 
 object Teams:
-  private val maxTeams = 12
+  val minTeams = 4
+  val maxTeams = 12
 
   private val wrongStage = TournamentError(ErrorKind.WrongStage, "Les inscriptions sont fermées.")
   private val invalidName =
@@ -71,3 +72,16 @@ object Teams:
       _ <- Either.cond(tournament.stage == Stage.Registration, (), wrongStage)
       _ <- tournament.teams.find(_.id == id).toRight(unknownTeam)
     yield tournament.copy(teams = tournament.teams.filterNot(_.id == id))
+
+  /** Renvoie les équipes dans l’ordre d’inscription (INS-04). */
+  def listTeams(tournament: Tournament): List[Team] =
+    tournament.teams
+
+  /** Renvoie le nombre d’équipes inscrites (INS-04). */
+  def teamCount(tournament: Tournament): Int =
+    listTeams(tournament).size
+
+  /** Indique si la poule peut démarrer avec l’étape et l’effectif actuels (INS-04). */
+  def canStart(tournament: Tournament): Boolean =
+    val count = teamCount(tournament)
+    tournament.stage == Stage.Registration && count >= minTeams && count <= maxTeams

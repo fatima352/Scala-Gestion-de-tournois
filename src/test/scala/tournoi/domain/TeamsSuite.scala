@@ -113,3 +113,25 @@ class TeamsSuite extends FunSuite:
       Left(ErrorKind.WrongStage)
     )
   }
+
+  test("liste les équipes dans l’ordre d’inscription") {
+    val teams = List(Team(4, "Tigres", Nil), Team(5, "Lions", Nil))
+    val tournament = empty.copy(teams = teams)
+
+    assertEquals(Teams.listTeams(tournament), teams)
+  }
+
+  test("compte les équipes inscrites, y compris dans un tournoi vide") {
+    assertEquals(Teams.teamCount(empty), 0)
+    assertEquals(Teams.teamCount(registered), 1)
+  }
+
+  test("permet de démarrer uniquement pendant les inscriptions avec 4 à 12 équipes") {
+    def withTeams(count: Int): Tournament = empty.copy(teams = (1 to count).toList.map(id => Team(id, s"Équipe $id", Nil)))
+
+    assert(!Teams.canStart(withTeams(3)))
+    assert(Teams.canStart(withTeams(4)))
+    assert(Teams.canStart(withTeams(12)))
+    assert(!Teams.canStart(withTeams(13)))
+    assert(!Teams.canStart(withTeams(4).copy(stage = Stage.GroupStage)))
+  }
