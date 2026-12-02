@@ -88,3 +88,28 @@ class TeamsSuite extends FunSuite:
       Left(ErrorKind.WrongStage)
     )
   }
+
+  test("supprime uniquement l’équipe demandée et conserve l’ordre des autres") {
+    val lions = Team(5, "Lions", Nil)
+    val lynx = Team(6, "Lynx", Nil)
+    val tournament = registered.copy(teams = registered.teams ++ List(lions, lynx))
+    val expected = tournament.copy(teams = List(registered.teams.head, lynx))
+
+    assertEquals(Teams.removeTeam(tournament, 5), Right(expected))
+  }
+
+  test("renvoie une erreur si l’équipe à supprimer est introuvable") {
+    assertEquals(
+      Teams.removeTeam(registered, 999).left.map(_.kind),
+      Left(ErrorKind.TeamNotFound)
+    )
+  }
+
+  test("refuse la suppression après la fermeture des inscriptions") {
+    val started = registered.copy(stage = Stage.GroupStage)
+
+    assertEquals(
+      Teams.removeTeam(started, 4).left.map(_.kind),
+      Left(ErrorKind.WrongStage)
+    )
+  }
