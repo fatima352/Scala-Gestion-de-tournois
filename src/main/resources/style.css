@@ -1,0 +1,180 @@
+/*
+ * Feuille de style commune à toute l'application (charte graphique, maquette Figma).
+ * Tout le style est ici : aucune couleur, taille ni police en dur dans le code Scala.
+ * Les variables reprennent les noms Figma (« fond/papier » devient -fond-papier).
+ * Partie commune en haut ; ensuite une section par vue, modifiée seulement par son propriétaire.
+ */
+
+/* ---------- Commun : variables et police ---------- */
+
+.root {
+    -fond-papier: #F6F3EE;
+    -fond-surface: #FFFFFF;
+    -texte-encre: #1F2A2E;
+    -texte-secondaire: #5E6B6F;
+    -texte-discret: #8A9396;
+    -ligne-fine: #E2DDD3;
+    -ligne-forte: #CFC8BB;
+    -accent-terracotta: #B94A33;
+    -accent-terracotta-teinte: #F6E3DD;
+    -succes-sapin: #2F6F62;
+    -succes-sapin-teinte: #E3EFEA;
+    -succes-sapin-fonce: #1F5248;
+    -champion-miel: #D9A441;
+    -champion-miel-teinte: #FBF1DB;
+    -erreur-rouge: #B3261E;
+    -erreur-rouge-teinte: #FBE9E7;
+    -texte-sur-accent: #FFFFFF;
+
+    /* Inter si elle est installée, sinon JavaFX prend la police système sans-serif. */
+    -fx-font-family: "Inter";
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-encre;
+    -fx-background-color: -fond-papier;
+}
+
+/* ---------- Commun : éléments partagés par toutes les vues ---------- */
+
+/* Carte blanche qui contient le contenu d'un écran. */
+.card {
+    -fx-background-color: -fond-surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -ligne-fine;
+    -fx-border-radius: 16;
+    -fx-padding: 25;
+}
+
+/* Titre d'écran : « Classement », « Scores »… */
+.screen-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-encre;
+}
+
+/* Texte secondaire, sous-titres, aide. */
+.subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+/* ---------- Classement (Personne 4) ---------- */
+
+.standings-card {
+    -fx-spacing: 4;
+}
+
+.standings-table {
+    -fx-padding: 16 0 0 0;
+}
+
+/* Une ligne du tableau (en-tête ou équipe), séparée par un trait fin. */
+.standings-header,
+.standings-row {
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 12;
+    -fx-border-color: transparent transparent -ligne-fine transparent;
+}
+
+.standings-header {
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+    -fx-border-color: transparent transparent -ligne-forte transparent;
+}
+
+.standings-row {
+    -fx-min-height: 38;
+    -fx-pref-height: 38;
+}
+
+.standings-row-qualified {
+    -fx-background-color: -succes-sapin-teinte;
+}
+
+/* Colonnes : largeur et alignement, comme dans la maquette. */
+.col-rank {
+    -fx-min-width: 60;
+    -fx-pref-width: 60;
+    -fx-alignment: center;
+}
+
+.col-team {
+    -fx-min-width: 430;
+    -fx-pref-width: 430;
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 20;
+}
+
+.col-stat {
+    -fx-min-width: 60;
+    -fx-pref-width: 60;
+    -fx-alignment: center;
+}
+
+.col-goals {
+    -fx-min-width: 70;
+    -fx-pref-width: 70;
+    -fx-alignment: center;
+}
+
+.col-diff {
+    -fx-min-width: 80;
+    -fx-pref-width: 80;
+    -fx-alignment: center;
+}
+
+.col-points {
+    -fx-min-width: 68;
+    -fx-pref-width: 68;
+    -fx-alignment: center;
+}
+
+/* Textes des cellules. */
+.standings-header-cell {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.standings-cell {
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.standings-rank {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.standings-row-qualified .standings-rank {
+    -fx-text-fill: -succes-sapin-fonce;
+}
+
+.standings-team,
+.standings-points {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-encre;
+}
+
+/* Légende de la zone de qualification. */
+.standings-legend {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+    -fx-padding: 16 0 0 0;
+}
+
+.standings-legend-square {
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+    -fx-background-color: -succes-sapin-teinte;
+    -fx-background-radius: 3;
+    -fx-border-color: -succes-sapin;
+    -fx-border-radius: 3;
+}
+
+.standings-legend-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texte-secondaire;
+}
