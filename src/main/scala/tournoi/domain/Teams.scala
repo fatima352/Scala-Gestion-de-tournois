@@ -1,4 +1,4 @@
-// Ajout d’une équipe et validation du nom (INS-01).
+// Ajout et modification des équipes avec validation du nom (INS-01, INS-02).
 package tournoi.domain
 
 import java.util.Locale
@@ -11,6 +11,7 @@ object Teams:
   private val invalidName = TournamentError(ErrorKind.InvalidName, "Le nom doit contenir de 2 à 30 caractères.")
   private val duplicateName = TournamentError(ErrorKind.DuplicateName, "Ce nom d’équipe est déjà utilisé.")
   private val tooManyTeams = TournamentError(ErrorKind.TeamCount, s"Le tournoi accepte au maximum $maxTeams équipes.")
+  private val unknownTeam = TournamentError(ErrorKind.TeamNotFound, "Équipe introuvable.")
 
   private def normalize(name: String): String = name.strip().toLowerCase(Locale.ROOT)
 
@@ -37,3 +38,24 @@ object Teams:
     yield
       val nextId = tournament.teams.map(_.id).maxOption.getOrElse(0) + 1
       tournament.copy(teams = tournament.teams :+ Team(nextId, validName, players))
+
+  /** Modifie le nom et les joueurs d’une équipe en conservant son identifiant et sa place.
+  * Renvoie une erreur si les inscriptions sont fermées, si l’équipe est introuvable
+  * ou si le nom est invalide ou déjà pris (INS-02).
+  */
+  def updateTeam(
+      tournament: Tournament,
+      id: Int,
+      name: String,
+      players: List[String]
+  ): Either[TournamentError, Tournament] =
+    for
+      _ <- Either.cond(tournament.stage == Stage.Registration, (), wrongStage)
+      team <- tournament.teams.find(_.id == id).toRight(unknownTeam)
+      validName <- validateName(tournament.teams.filterNot(_.id == id), name)
+    yield
+      val updatedTeam = team.copy(name = validName, players = players)
+      val updatedTeams = tournament.teams.map { current =>
+        if current.id == id then updatedTeam else current
+      }
+      tournament.copy(teams = updatedTeams)
