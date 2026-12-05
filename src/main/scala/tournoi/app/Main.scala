@@ -1,14 +1,26 @@
 // Fenêtre principale et cycle de vie de la sauvegarde (SOC-04, SOC-05).
+// Mise en page de la maquette : en-tête (titre et badge d'étape), parcours, écran, barre de message.
 package tournoi.app
 
 import java.util.concurrent.atomic.AtomicReference
 import scalafx.Includes.*
 import scalafx.application.{JFXApp3, Platform}
+import scalafx.beans.property.ObjectProperty
 import scalafx.scene.{Node, Scene}
-import scalafx.scene.control.{Alert, Label, Tab, TabPane}
-import scalafx.scene.layout.{Priority, VBox}
-import tournoi.model.{Stage, Tournament}
-import tournoi.ui.{ScoresView, StandingsView, TeamsView}
+import scalafx.scene.control.Alert
+import scalafx.scene.layout.{HBox, Priority, StackPane, VBox}
+import tournoi.model.Tournament
+import tournoi.ui.{
+  KnockoutView,
+  MessageBar,
+  Popup,
+  ScheduleView,
+  ScoresView,
+  StandingsView,
+  StepBar,
+  Style,
+  TeamsView
+}
 
 object Main extends JFXApp3:
   private val writer = new AtomicReference(Option.empty[Storage.Writer])
@@ -21,73 +33,82 @@ object Main extends JFXApp3:
     alert.showAndWait()
     ()
 
-  private def stageLabel(stage: Stage): String = stage match
-    case Stage.Registration => "Inscriptions"
-    case Stage.GroupStage   => "Poule"
-    case Stage.Knockout     => "Phases finales"
-    case Stage.Finished     => "Terminé"
-
-  private def screenTab(name: String, view: Node): Tab = new Tab:
-    text = name
-    closable = false
-    content = view
+  private def onJavaFxThread(action: () => Unit): Unit =
+    Platform.runLater(
+      new Runnable:
+        override def run(): Unit = action()
+    )
 
   private def open(tournament: Tournament): Unit =
     val storage = new Storage.Writer(
       Storage.defaultPath,
-      message =>
-        Platform.runLater(
-          new Runnable:
-            override def run(): Unit = showSaveError(message)
-        )
+      message => onJavaFxThread(() => showSaveError(message))
     )
     writer.set(Some(storage))
 
     val state = new AppState(tournament, storage.enqueue)
-    val teams = new TeamsView(state)
+    val popup = new Popup
+    val messages = new MessageBar
+    val teams = new TeamsView(state, popup, messages)
+    val schedule = new ScheduleView(state, messages)
+    val scores = new ScoresView(state, popup, messages)
     val standings = new StandingsView
-    val scores = new ScoresView(state)
+    val knockout = new KnockoutView(state, messages)
 
-    val heading = new Label:
-      styleClass += "screen-title"
+    // Écran affiché : état de l'interface seulement, jamais sauvegardé.
+    val selected = ObjectProperty(Navigation.defaultScreen(tournament.stage))
 
-    val step = new Label:
-      styleClass += "subtitle"
+    def screenContent(screen: Screen): Node = screen match
+      case Screen.Teams     => teams.content
+      case Screen.Schedule  => schedule.content
+      case Screen.Scores    => scores.content
+      case Screen.Standings => standings.content
+      case Screen.Knockout  => knockout.content
 
-    val navigation = new TabPane:
-      tabs ++= List(
-        screenTab("Équipes", teams.content),
-        screenTab("Calendrier", new Label("Calendrier en cours de développement.")),
-        screenTab("Scores", scores.content),
-        screenTab("Classement", standings.content),
-        screenTab("Phases finales", new Label("Phases finales en cours de développement."))
-      )
+    val heading = Style.label("", "app-title")
+    val badge = Style.label("", "badge")
+    val header = new HBox:
+      children = List(heading, Style.spacer(), badge)
 
-    stage = new JFXApp3.PrimaryStage:
-      resizable = true
-      scene = new Scene:
-        stylesheets = Option(Main.getClass.getResource("/style.css"))
-          .map(_.toExternalForm)
-          .toList
-        root = new VBox:
-          children = List(heading, step, navigation)
-          VBox.setVgrow(navigation, Priority.Always)
+    val body = new StackPane:
+      styleClass += "screen-body"
+      vgrow = Priority.Always
 
     def refresh(): Unit =
       val current = state.current
       stage.title = current.name
       heading.text = current.name
-      step.text = s"Étape : ${stageLabel(current.stage)}"
+      badge.text = s"Étape : ${Navigation.stageLabel(current.stage)}"
+      steps.refresh(current, selected.value)
+      body.children = List(screenContent(selected.value))
+      messages.refresh(Navigation.hint(current))
       teams.refresh(current)
-      standings.refresh(current)
+      schedule.refresh(current)
       scores.refresh(current)
+      standings.refresh(current)
+      knockout.refresh(current)
 
-    state.subscribe(() =>
-      Platform.runLater(
-        new Runnable:
-          override def run(): Unit = refresh()
-      )
+    lazy val steps: StepBar = new StepBar(screen =>
+      selected.value = screen
+      refresh()
     )
+
+    val page = new VBox:
+      styleClass += "page"
+      children = List(header, steps.content, body, messages.content)
+
+    stage = new JFXApp3.PrimaryStage:
+      resizable = true
+      width = 1100
+      height = 760
+      scene = new Scene:
+        stylesheets = Option(Main.getClass.getResource("/style.css"))
+          .map(_.toExternalForm)
+          .toList
+        root = new StackPane:
+          children = List(page, popup.layer)
+
+    state.subscribe(() => onJavaFxThread(() => refresh()))
     refresh()
 
   /** Charge le tournoi avant d’ouvrir la fenêtre (SOC-04). */
