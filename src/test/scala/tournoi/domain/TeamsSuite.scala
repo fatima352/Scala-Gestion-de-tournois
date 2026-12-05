@@ -127,7 +127,8 @@ class TeamsSuite extends FunSuite:
   }
 
   test("permet de démarrer uniquement pendant les inscriptions avec 4 à 12 équipes") {
-    def withTeams(count: Int): Tournament = empty.copy(teams = (1 to count).toList.map(id => Team(id, s"Équipe $id", Nil)))
+    def withTeams(count: Int): Tournament =
+      empty.copy(teams = (1 to count).toList.map(id => Team(id, s"Équipe $id", Nil)))
 
     assert(!Teams.canStart(withTeams(3)))
     assert(Teams.canStart(withTeams(4)))

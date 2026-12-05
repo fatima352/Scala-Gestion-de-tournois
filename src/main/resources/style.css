@@ -33,7 +33,125 @@
     -fx-background-color: -fond-papier;
 }
 
-/* ---------- Commun : éléments partagés par toutes les vues ---------- */
+/* ---------- Commun : fenêtre (en-tête, parcours, contenu, barre de message) ---------- */
+
+.page {
+    -fx-padding: 30 40;
+    -fx-spacing: 20;
+}
+
+.app-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-encre;
+}
+
+/* Badge d'étape : « Étape : Poule ». */
+.badge {
+    -fx-background-color: -succes-sapin-teinte;
+    -fx-background-radius: 999;
+    -fx-padding: 5 12;
+    -fx-font-size: 12px;
+    -fx-text-fill: -succes-sapin-fonce;
+}
+
+/* Parcours : 5 pastilles reliées par un trait. */
+.steps {
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+}
+
+.step-link {
+    -fx-min-width: 14;
+    -fx-max-width: 14;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: -ligne-forte;
+}
+
+.step {
+    -fx-background-color: transparent;
+    -fx-background-radius: 999;
+    -fx-border-color: -ligne-forte;
+    -fx-border-radius: 999;
+    -fx-padding: 6 16 6 6;
+    -fx-graphic-text-gap: 10;
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-encre;
+    -fx-cursor: hand;
+}
+
+.step-number {
+    -fx-min-width: 22;
+    -fx-min-height: 22;
+    -fx-max-width: 22;
+    -fx-max-height: 22;
+    -fx-alignment: center;
+    -fx-background-color: -ligne-fine;
+    -fx-background-radius: 999;
+    -fx-font-size: 11px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.step-done {
+    -fx-background-color: -succes-sapin-teinte;
+    -fx-border-color: transparent;
+    -fx-text-fill: -succes-sapin-fonce;
+}
+
+.step-done .step-number {
+    -fx-background-color: -succes-sapin;
+    -fx-text-fill: -texte-sur-accent;
+}
+
+.step-current {
+    -fx-background-color: -accent-terracotta;
+    -fx-border-color: transparent;
+    -fx-text-fill: -texte-sur-accent;
+}
+
+.step-current .step-number {
+    -fx-background-color: -fond-surface;
+    -fx-text-fill: -accent-terracotta;
+}
+
+.step-locked {
+    -fx-text-fill: -texte-discret;
+    -fx-cursor: default;
+}
+
+/* Une étape verrouillée est désactivée, mais garde ses couleurs (pas de transparence). */
+.step:disabled {
+    -fx-opacity: 1;
+}
+
+.screen-body {
+    -fx-alignment: top-left;
+}
+
+/* Barre de message en bas de la fenêtre. */
+.message-bar {
+    -fx-background-color: -succes-sapin-teinte;
+    -fx-background-radius: 8;
+    -fx-padding: 11 16;
+    -fx-min-height: 38;
+    -fx-alignment: center-left;
+}
+
+.message-bar .label {
+    -fx-font-size: 13px;
+    -fx-text-fill: -succes-sapin-fonce;
+}
+
+.message-bar-error {
+    -fx-background-color: -erreur-rouge-teinte;
+}
+
+.message-bar-error .label {
+    -fx-text-fill: -erreur-rouge;
+}
+
+/* ---------- Commun : carte, titres, textes ---------- */
 
 /* Carte blanche qui contient le contenu d'un écran. */
 .card {
@@ -42,6 +160,10 @@
     -fx-border-color: -ligne-fine;
     -fx-border-radius: 16;
     -fx-padding: 25;
+}
+
+.card-header {
+    -fx-alignment: top-left;
 }
 
 /* Titre d'écran : « Classement », « Scores »… */
@@ -55,6 +177,397 @@
 .subtitle {
     -fx-font-size: 13px;
     -fx-text-fill: -texte-secondaire;
+}
+
+.empty-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: -texte-discret;
+    -fx-padding: 16 0 0 0;
+}
+
+/* Liste qui défile sans cadre ni fond gris. */
+.plain-scroll,
+.plain-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* ---------- Commun : boutons ---------- */
+
+.button-primary,
+.button-secondary {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 10 18;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.button-primary {
+    -fx-background-color: -accent-terracotta;
+    -fx-text-fill: -texte-sur-accent;
+}
+
+.button-secondary {
+    -fx-background-color: -fond-surface;
+    -fx-border-color: -ligne-forte;
+    -fx-text-fill: -texte-encre;
+}
+
+/* Bouton présenté comme un lien : « Modifier », « Corriger ». */
+.button-link,
+.button-link-danger {
+    -fx-background-color: transparent;
+    -fx-padding: 2 0;
+    -fx-font-size: 13px;
+    -fx-text-fill: -accent-terracotta;
+    -fx-cursor: hand;
+}
+
+.button-link-danger {
+    -fx-text-fill: -erreur-rouge;
+}
+
+.button-link:hover,
+.button-link-danger:hover {
+    -fx-underline: true;
+}
+
+/* ---------- Commun : champs de saisie ---------- */
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.field {
+    -fx-background-color: -fond-papier;
+    -fx-background-radius: 8;
+    -fx-border-color: -ligne-forte;
+    -fx-border-radius: 8;
+    -fx-padding: 10 12;
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-encre;
+    -fx-prompt-text-fill: -texte-discret;
+}
+
+.field:focused {
+    -fx-border-color: -succes-sapin;
+}
+
+.field-invalid,
+.field-invalid:focused {
+    -fx-border-color: -erreur-rouge;
+}
+
+.field-error {
+    -fx-font-size: 12px;
+    -fx-text-fill: -erreur-rouge;
+}
+
+/* ---------- Commun : popup ---------- */
+
+/* Fond ardoise derrière la popup, qui reste centrée. */
+.popup-overlay {
+    -fx-background-color: -texte-encre;
+    -fx-alignment: center;
+}
+
+.popup {
+    -fx-background-color: -fond-surface;
+    -fx-background-radius: 16;
+    -fx-padding: 28;
+    -fx-spacing: 14;
+    -fx-min-width: 480;
+    -fx-max-width: 480;
+}
+
+.popup-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-encre;
+}
+
+.popup-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-secondaire;
+    -fx-wrap-text: true;
+}
+
+.popup-hint {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.popup-buttons {
+    -fx-spacing: 10;
+    -fx-alignment: center-right;
+    -fx-padding: 10 0 0 0;
+}
+
+/* ---------- Commun : tableaux et listes de matchs ---------- */
+
+.table-header,
+.table-row {
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 12;
+    -fx-border-color: transparent transparent -ligne-fine transparent;
+}
+
+.table-header {
+    -fx-min-height: 32;
+    -fx-border-color: transparent transparent -ligne-forte transparent;
+}
+
+.table-row {
+    -fx-min-height: 38;
+}
+
+.table-header-cell {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.cell-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-encre;
+}
+
+.cell-secondary {
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.cell-muted {
+    -fx-font-size: 13px;
+    -fx-text-fill: -texte-discret;
+}
+
+.cell-strong {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-encre;
+}
+
+/* Bandeau « Journée 1 », « Demi-finales ». */
+.day-band {
+    -fx-background-color: -fond-papier;
+    -fx-background-radius: 8;
+    -fx-padding: 6 12;
+    -fx-min-height: 28;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.day-list {
+    -fx-spacing: 0;
+}
+
+.day-group {
+    -fx-padding: 16 0 0 0;
+}
+
+/* Badge de score « 10 – 6 » et badge « à jouer ». */
+.score-badge {
+    -fx-background-color: -succes-sapin-teinte;
+    -fx-background-radius: 8;
+    -fx-padding: 4 12;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -succes-sapin-fonce;
+}
+
+.todo-badge {
+    -fx-background-color: -fond-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -ligne-forte;
+    -fx-border-radius: 8;
+    -fx-padding: 3 12;
+    -fx-font-size: 12px;
+    -fx-text-fill: -texte-discret;
+}
+
+/* ---------- Équipes (Personne 1) ---------- */
+
+.teams-table {
+    -fx-padding: 16 0 0 0;
+}
+
+.teams-col-name {
+    -fx-min-width: 280;
+    -fx-pref-width: 280;
+}
+
+.teams-col-players {
+    -fx-min-width: 440;
+    -fx-pref-width: 440;
+}
+
+/* ---------- Calendrier (Personne 2) ---------- */
+
+.schedule-row {
+    -fx-min-height: 40;
+}
+
+.schedule-col-number {
+    -fx-min-width: 90;
+    -fx-pref-width: 90;
+}
+
+.schedule-col-team {
+    -fx-min-width: 240;
+    -fx-pref-width: 240;
+}
+
+.schedule-col-versus {
+    -fx-min-width: 70;
+    -fx-pref-width: 70;
+}
+
+/* ---------- Scores (Personne 3) ---------- */
+
+.scores-row {
+    -fx-min-height: 60;
+}
+
+.scores-col-number {
+    -fx-min-width: 90;
+    -fx-pref-width: 90;
+}
+
+.scores-col-team {
+    -fx-min-width: 225;
+    -fx-pref-width: 225;
+}
+
+.scores-col-badge {
+    -fx-min-width: 80;
+    -fx-pref-width: 80;
+    -fx-alignment: center;
+}
+
+.scores-col-team2 {
+    -fx-min-width: 225;
+    -fx-pref-width: 225;
+    -fx-padding: 0 0 0 15;
+}
+
+.scores-col-action {
+    -fx-min-width: 170;
+    -fx-pref-width: 170;
+    -fx-alignment: center;
+}
+
+/* Popup « Saisir le score » : une ligne par équipe avec son champ. */
+.score-popup-lines {
+    -fx-padding: 8 0 4 0;
+}
+
+.score-popup-line {
+    -fx-alignment: center-left;
+}
+
+.score-field {
+    -fx-min-width: 72;
+    -fx-pref-width: 72;
+    -fx-max-width: 72;
+    -fx-alignment: center;
+    -fx-font-size: 16px;
+    -fx-font-weight: 600;
+}
+
+/* ---------- Phases finales (Personne 5) ---------- */
+
+.bracket {
+    -fx-alignment: center-left;
+    -fx-padding: 8 0 0 0;
+}
+
+.bracket-column {
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
+}
+
+.bracket-column-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.bracket-link {
+    -fx-min-width: 36;
+    -fx-max-width: 36;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+    -fx-background-color: -ligne-forte;
+}
+
+.bracket-box {
+    -fx-min-width: 300;
+    -fx-pref-width: 300;
+    -fx-background-color: -fond-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -ligne-forte;
+    -fx-border-radius: 8;
+}
+
+.bracket-box-title {
+    -fx-min-width: 298;
+    -fx-background-color: -fond-papier;
+    -fx-background-radius: 8 8 0 0;
+    -fx-padding: 7 14;
+    -fx-font-size: 11px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.bracket-team {
+    -fx-alignment: center-left;
+    -fx-min-height: 38;
+    -fx-padding: 0 14;
+}
+
+.bracket-team-name {
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-encre;
+}
+
+.bracket-team-score {
+    -fx-font-size: 14px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.bracket-team-winner {
+    -fx-background-color: -succes-sapin-teinte;
+}
+
+.bracket-team-winner .bracket-team-name,
+.bracket-team-winner .bracket-team-score {
+    -fx-font-weight: 600;
+    -fx-text-fill: -succes-sapin-fonce;
+}
+
+.champion-card {
+    -fx-min-width: 240;
+    -fx-pref-width: 240;
+    -fx-background-color: -champion-miel-teinte;
+    -fx-background-radius: 10;
+    -fx-border-color: -champion-miel;
+    -fx-border-radius: 10;
+    -fx-padding: 18 20;
+    -fx-spacing: 4;
+}
+
+.champion-caption {
+    -fx-font-size: 12px;
+    -fx-text-fill: -texte-secondaire;
+}
+
+.champion-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -texte-encre;
 }
 
 /* ---------- Classement (Personne 4) ---------- */
@@ -179,97 +692,3 @@
     -fx-text-fill: -texte-secondaire;
 }
 
-/* ---------- Scores (Personne 3) ---------- */
-
-.scores-card, .scores-groups, .scores-phase {
-    -fx-spacing: 16;
-}
-
-.scores-scroll, .scores-scroll > .viewport {
-    -fx-background-color: -fond-surface;
-}
-
-.scores-phase-title {
-    -fx-font-size: 18px;
-    -fx-font-weight: 600;
-    -fx-text-fill: -texte-encre;
-}
-
-.scores-day {
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
-    -fx-text-fill: -texte-secondaire;
-}
-
-.scores-match {
-    -fx-spacing: 6;
-    -fx-padding: 12 0;
-    -fx-border-color: transparent transparent -ligne-fine transparent;
-}
-
-.scores-line {
-    -fx-spacing: 10;
-}
-
-.scores-number {
-    -fx-min-width: 36;
-    -fx-text-fill: -texte-secondaire;
-}
-
-.scores-team {
-    -fx-pref-width: 170;
-    -fx-max-width: 300;
-    -fx-font-size: 14px;
-    -fx-text-fill: -texte-encre;
-}
-
-.scores-input {
-    -fx-min-width: 60;
-    -fx-pref-width: 60;
-    -fx-max-width: 60;
-    -fx-alignment: center;
-    -fx-background-color: -fond-papier;
-    -fx-background-radius: 8;
-    -fx-border-color: -ligne-forte;
-    -fx-border-radius: 8;
-    -fx-padding: 10 6;
-}
-
-.scores-save, .scores-clear {
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-    -fx-padding: 10 12;
-    -fx-font-size: 13px;
-    -fx-cursor: hand;
-}
-
-.scores-save {
-    -fx-background-color: -accent-terracotta;
-    -fx-text-fill: -texte-sur-accent;
-}
-
-.scores-clear {
-    -fx-background-color: -fond-surface;
-    -fx-border-color: -ligne-forte;
-    -fx-text-fill: -texte-encre;
-}
-
-.scores-status, .scores-lock-reason {
-    -fx-font-size: 13px;
-    -fx-text-fill: -texte-secondaire;
-}
-
-.scores-match-locked .scores-team, .scores-match-locked .scores-status {
-    -fx-text-fill: -texte-discret;
-}
-
-.scores-error {
-    -fx-text-fill: -erreur-rouge;
-    -fx-background-color: -erreur-rouge-teinte;
-    -fx-background-radius: 8;
-    -fx-padding: 8 12;
-}
-
-.scores-input-invalid {
-    -fx-border-color: -erreur-rouge;
-}
