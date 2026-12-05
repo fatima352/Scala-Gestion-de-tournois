@@ -1,4 +1,3 @@
-// Classement de la poule (Personne 4).
 // Fonctionnalités : CLA-01 (statistiques), CLA-02 (tri et rang), CLA-03 (nombre de qualifiés).
 // Notions du cours : Map et Option, flatMap, foldLeft, groupBy, sortBy,
 // liste de fonctions comme critères de tri, fonction à deux listes de paramètres.
