@@ -8,7 +8,7 @@ import scalafx.scene.{Node, Scene}
 import scalafx.scene.control.{Alert, Label, Tab, TabPane}
 import scalafx.scene.layout.{Priority, VBox}
 import tournoi.model.{Stage, Tournament}
-import tournoi.ui.{StandingsView, TeamsView}
+import tournoi.ui.{ScoresView, StandingsView, TeamsView}
 
 object Main extends JFXApp3:
   private val writer = new AtomicReference(Option.empty[Storage.Writer])
@@ -36,8 +36,9 @@ object Main extends JFXApp3:
     val storage = new Storage.Writer(
       Storage.defaultPath,
       message =>
-        Platform.runLater(new Runnable:
-          override def run(): Unit = showSaveError(message)
+        Platform.runLater(
+          new Runnable:
+            override def run(): Unit = showSaveError(message)
         )
     )
     writer.set(Some(storage))
@@ -45,6 +46,7 @@ object Main extends JFXApp3:
     val state = new AppState(tournament, storage.enqueue)
     val teams = new TeamsView(state)
     val standings = new StandingsView
+    val scores = new ScoresView(state)
 
     val heading = new Label:
       styleClass += "screen-title"
@@ -56,7 +58,7 @@ object Main extends JFXApp3:
       tabs ++= List(
         screenTab("Équipes", teams.content),
         screenTab("Calendrier", new Label("Calendrier en cours de développement.")),
-        screenTab("Scores", new Label("Saisie des scores en cours de développement.")),
+        screenTab("Scores", scores.content),
         screenTab("Classement", standings.content),
         screenTab("Phases finales", new Label("Phases finales en cours de développement."))
       )
@@ -78,10 +80,12 @@ object Main extends JFXApp3:
       step.text = s"Étape : ${stageLabel(current.stage)}"
       teams.refresh(current)
       standings.refresh(current)
+      scores.refresh(current)
 
     state.subscribe(() =>
-      Platform.runLater(new Runnable:
-        override def run(): Unit = refresh()
+      Platform.runLater(
+        new Runnable:
+          override def run(): Unit = refresh()
       )
     )
     refresh()
