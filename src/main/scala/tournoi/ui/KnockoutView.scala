@@ -1,27 +1,39 @@
 // Vue Phases finales (FIN-06). Propriétaire : Personne 5.
 // Maquette « Écran 5 – Phases finales » : tableau en colonnes (quarts, demi-finales, finale) et
-// carte du champion. Les boutons de tirage et d'annulation restent désactivés tant que le domaine
-// Knockout (Personne 5) ne fournit pas generateKnockout, cancelKnockout et champion.
+// carte du champion. Reliée au domaine Knockout via AppState.
 package tournoi.ui
 
 import scalafx.Includes.*
 import scalafx.scene.Node
-import scalafx.scene.control.ScrollPane
+import scalafx.scene.control.{Alert, ButtonType, ScrollPane}
 import scalafx.scene.layout.{HBox, Priority, Region, VBox}
 import tournoi.app.AppState
-import tournoi.model.{Match, Phase, Tournament}
+import tournoi.domain.Knockout
+import tournoi.model.{Match, Phase, Stage, Tournament}
 
 final class KnockoutView(state: AppState, messages: MessageBar):
-  private val pendingReason = "Le module Phases finales (Personne 5) n’est pas encore disponible."
+
+  private def handleDraw(): Unit =
+    state.update(tournament => Knockout.generateKnockout(tournament)) match
+      case Left(error) => messages.showError(error.message)
+      case Right(_)    => messages.showInfo("Tirage au sort effectué : le tableau est généré.")
+
+  private def confirmAndCancel(): Unit =
+    val confirm = new Alert(Alert.AlertType.Confirmation):
+      title = "Annuler le tableau"
+      headerText = "Voulez-vous vraiment annuler le tableau des phases finales ?"
+      contentText = "Les matchs du tableau seront supprimés et le tournoi reviendra à la poule."
+    if confirm.showAndWait().contains(ButtonType.OK) then
+      state.update(Knockout.cancelKnockout) match
+        case Left(error) => messages.showError(error.message)
+        case Right(_)    => messages.showInfo("Tableau des phases finales annulé.")
 
   private val drawControl = new Style.ExplainedButton(
-    Style.primaryButton("Tirer au sort et générer le tableau")(() => ())
+    Style.primaryButton("Tirer au sort et générer le tableau")(() => handleDraw())
   )
   private val cancelControl = new Style.ExplainedButton(
-    Style.secondaryButton("Annuler le tableau")(() => ())
+    Style.secondaryButton("Annuler le tableau")(() => confirmAndCancel())
   )
-  drawControl.setReason(Some(pendingReason))
-  cancelControl.setReason(Some(pendingReason))
 
   // Nombre de matchs de chaque tour d'un tableau complet.
   private def slots(phase: Phase): Int = phase match
@@ -73,13 +85,8 @@ final class KnockoutView(state: AppState, messages: MessageBar):
     new Region:
       styleClass += "bracket-link"
 
-  // Le vainqueur de la finale jouée, sinon « À déterminer » (à remplacer par Knockout.champion).
   private def championCard(tournament: Tournament): VBox =
-    val name = tournament.matches
-      .find(_.phase == Phase.Final)
-      .flatMap(Style.highlightedTeam)
-      .map(id => teamName(tournament, id))
-      .getOrElse("À déterminer")
+    val name = Knockout.champion(tournament).map(_.name).getOrElse("À déterminer")
     new VBox:
       styleClass += "bracket-column"
       children = List(
@@ -121,12 +128,28 @@ final class KnockoutView(state: AppState, messages: MessageBar):
   private def firstPhase(matches: List[Match]): Option[Phase] =
     List(Phase.QuarterFinal, Phase.SemiFinal, Phase.Final).find(p => matches.exists(_.phase == p))
 
+  private def drawDisabledReason(tournament: Tournament, remaining: Int): Option[String] =
+    if tournament.stage != Stage.GroupStage then
+      Some("Le tirage au sort n’est disponible qu’à l’étape Poule.")
+    else if remaining > 0 then Some(s"Terminez d’abord les $remaining matchs de poule restants.")
+    else None
+
+  private def cancelDisabledReason(tournament: Tournament): Option[String] =
+    val anyKnockoutScored =
+      tournament.matches.filterNot(_.phase == Phase.Group).exists(_.score.isDefined)
+    if tournament.stage != Stage.Knockout then
+      Some("L’annulation n’est possible que pendant les phases finales en cours.")
+    else if anyKnockoutScored then
+      Some("Effacez d’abord les scores saisis dans les phases finales.")
+    else None
+
   /** Affiche le tableau s'il existe, sinon le nombre de matchs de poule restants (FIN-06). */
   def refresh(tournament: Tournament): Unit =
     firstPhase(tournament.matches) match
       case Some(start) =>
         val qualified = slots(start) * 2
         subtitle.text = s"Tirage au sort des $qualified qualifiés effectué"
+        cancelControl.setReason(cancelDisabledReason(tournament))
         actions.children = List(cancelControl)
         body.children = List(bracket(tournament, start))
       case None =>
@@ -134,6 +157,7 @@ final class KnockoutView(state: AppState, messages: MessageBar):
         subtitle.text =
           if remaining == 0 then "Poule terminée : le tirage au sort peut être fait"
           else s"$remaining matchs de poule restants"
+        drawControl.setReason(drawDisabledReason(tournament, remaining))
         actions.children = List(drawControl)
         body.children = List(
           Style.label("Le tableau apparaîtra ici après le tirage au sort.", "empty-text")
