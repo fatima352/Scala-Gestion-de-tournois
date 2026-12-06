@@ -11,8 +11,99 @@ class KnockoutSuite extends munit.FunSuite:
   private val semi2 = Match(22, Phase.SemiFinal, 2, 5, 7, Some(Score(0, 4)))
   private val finalGame = Match(23, Phase.Final, 1, 1, 7, Some(Score(5, 2)))
 
-  private def tournament(games: List[Match], stage: Stage = Stage.Knockout): Tournament =
-    Tournament("Test", stage, (1 to 12).map(id => Team(id, s"Équipe $id", Nil)).toList, games)
+  private def makeTeams(count: Int): List[Team] =
+    (1 to count).map(id => Team(id, s"Équipe $id", Nil)).toList
+
+  private def fullGroupMatches(teams: List[Team]): List[Match] =
+    teams
+      .combinations(2)
+      .zipWithIndex
+      .collect { case (List(a, b), idx) =>
+        Match(idx + 1, Phase.Group, 1, a.id, b.id, Some(Score(3, 1)))
+      }
+      .toList
+
+  private def tournament(
+      games: List[Match],
+      stage: Stage = Stage.Knockout,
+      teamCount: Int = 12
+  ): Tournament =
+    Tournament("Test", stage, makeTeams(teamCount), games)
+
+  test("génère les demi-finales avec 4 équipes et une graine fixe") {
+    val teams = makeTeams(4)
+    val t = Tournament("Test", Stage.GroupStage, teams, fullGroupMatches(teams))
+    val res1 = Knockout.generateKnockout(t, Some(42L))
+    val res2 = Knockout.generateKnockout(t, Some(42L))
+
+    assert(res1.isRight)
+    assertEquals(res1, res2)
+    val drawn = res1.toOption.get
+    assertEquals(drawn.stage, Stage.Knockout)
+    val semis = drawn.matches.filter(_.phase == Phase.SemiFinal)
+    assertEquals(semis.size, 2)
+    assert(semis.forall(_.score.isEmpty))
+    val ids = semis.flatMap(m => List(m.team1, m.team2))
+    assertEquals(ids.distinct.size, 4)
+    assert(ids.forall(id => teams.exists(_.id == id)))
+  }
+
+  test("génère les quarts de finale avec 10 et 12 équipes sans qualifier les éliminés") {
+    List(10, 12).foreach { count =>
+      val teams = makeTeams(count)
+      val t = Tournament("Test", Stage.GroupStage, teams, fullGroupMatches(teams))
+      val drawn = Knockout.generateKnockout(t, Some(100L)).toOption.get
+      val qfs = drawn.matches.filter(_.phase == Phase.QuarterFinal)
+      assertEquals(qfs.size, 4)
+      val qualifiedIds = qfs.flatMap(m => List(m.team1, m.team2))
+      assertEquals(qualifiedIds.distinct.size, 8)
+    }
+  }
+
+  test("refuse de générer le tableau hors étape poule") {
+    val t = tournament(Nil, Stage.Registration, 6)
+    assertEquals(
+      Knockout.generateKnockout(t, Some(1L)).left.map(_.kind),
+      Left(ErrorKind.WrongStage)
+    )
+  }
+
+  test("refuse de générer le tableau s'il reste des matchs de poule sans score") {
+    val teams = makeTeams(6)
+    val matches =
+      fullGroupMatches(teams).updated(0, fullGroupMatches(teams).head.copy(score = None))
+    val t = Tournament("Test", Stage.GroupStage, teams, matches)
+    assertEquals(
+      Knockout.generateKnockout(t, Some(1L)).left.map(_.kind),
+      Left(ErrorKind.GroupMatchesRemaining)
+    )
+  }
+
+  test("annule le tableau et revient à la poule si aucun match du tableau n'a de score") {
+    val matches = group :: quarters.map(_.copy(score = None))
+    val t = tournament(matches, Stage.Knockout, 12)
+    val res = Knockout.cancelKnockout(t)
+    assert(res.isRight)
+    val updated = res.toOption.get
+    assertEquals(updated.stage, Stage.GroupStage)
+    assertEquals(updated.matches, List(group))
+  }
+
+  test("refuse d'annuler le tableau si un match du tableau a un score ou hors phases finales") {
+    val scored = tournament(group :: quarters, Stage.Knockout, 12)
+    assertEquals(Knockout.cancelKnockout(scored).left.map(_.kind), Left(ErrorKind.Locked))
+
+    val wrong = tournament(group :: quarters, Stage.GroupStage, 12)
+    assertEquals(Knockout.cancelKnockout(wrong).left.map(_.kind), Left(ErrorKind.WrongStage))
+  }
+
+  test("renvoie le champion quand la finale est jouée et None sinon") {
+    val finished = tournament(List(semi1, semi2, finalGame), Stage.Finished, 6)
+    assertEquals(Knockout.champion(finished).map(_.id), Some(1))
+
+    val unfinished = tournament(List(semi1, semi2, finalGame.copy(score = None)), Stage.Knockout, 6)
+    assertEquals(Knockout.champion(unfinished), None)
+  }
 
   test("les quatre quarts créent les demi-finales dans l’ordre des positions") {
     val updated = Knockout.advance(tournament(group :: quarters.reverse))
