@@ -40,6 +40,12 @@
     -fx-spacing: 20;
 }
 
+/* En-tête : titre à gauche, badge d'étape et bouton « Nouveau tournoi » à droite (SOC-10). */
+.app-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+}
+
 .app-title {
     -fx-font-size: 22px;
     -fx-font-weight: 600;

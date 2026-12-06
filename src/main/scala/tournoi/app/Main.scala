@@ -1,5 +1,6 @@
 // Fenêtre principale et cycle de vie de la sauvegarde (SOC-04, SOC-05).
-// Mise en page de la maquette : en-tête (titre et badge d'étape), parcours, écran, barre de message.
+// Mise en page de la maquette : en-tête (titre, badge d'étape, bouton « Nouveau tournoi »),
+// parcours, écran, barre de message (SOC-10 pour le bouton).
 package tournoi.app
 
 import java.util.concurrent.atomic.AtomicReference
@@ -9,7 +10,8 @@ import scalafx.beans.property.ObjectProperty
 import scalafx.scene.{Node, Scene}
 import scalafx.scene.control.Alert
 import scalafx.scene.layout.{HBox, Priority, StackPane, VBox}
-import tournoi.model.Tournament
+import tournoi.domain.Tournaments
+import tournoi.model.{Tournament, TournamentError}
 import tournoi.ui.{
   KnockoutView,
   MessageBar,
@@ -37,6 +39,43 @@ object Main extends JFXApp3:
     Platform.runLater(
       new Runnable:
         override def run(): Unit = action()
+    )
+
+  // Nouveau tournoi ne peut pas échouer : on compose la fonction pure avec Right
+  // pour obtenir une action au format attendu par AppState.update.
+  private val restart: Tournament => Either[TournamentError, Tournament] =
+    (Tournaments.newTournament: Tournament => Tournament).andThen(Right(_))
+
+  /** Popup de confirmation puis remise à zéro du tournoi ; `onDone` affiche l'écran Équipes
+    * (SOC-10).
+    */
+  private def confirmNewTournament(
+      state: AppState,
+      popup: Popup,
+      messages: MessageBar,
+      onDone: () => Unit
+  ): Unit =
+    def confirm(): Unit =
+      popup.close()
+      state.update(restart).foreach { _ =>
+        onDone()
+        messages.showInfo("Nouveau tournoi : inscrivez les équipes.")
+      }
+
+    popup.open(
+      Style.popupCard(
+        "Commencer un nouveau tournoi ?",
+        List(
+          Style.label(
+            "Toutes les équipes et tous les matchs seront effacés. Cette action est définitive.",
+            "popup-text"
+          ),
+          Style.popupButtons(
+            Style.secondaryButton("Annuler")(() => popup.close()),
+            Style.primaryButton("Effacer et recommencer")(() => confirm())
+          )
+        )
+      )
     )
 
   private def open(tournament: Tournament): Unit =
@@ -67,8 +106,12 @@ object Main extends JFXApp3:
 
     val heading = Style.label("", "app-title")
     val badge = Style.label("", "badge")
+    val newTournamentButton = Style.secondaryButton("Nouveau tournoi")(() =>
+      confirmNewTournament(state, popup, messages, () => selected.value = Screen.Teams)
+    )
     val header = new HBox:
-      children = List(heading, Style.spacer(), badge)
+      styleClass += "app-header"
+      children = List(heading, Style.spacer(), badge, newTournamentButton)
 
     val body = new StackPane:
       styleClass += "screen-body"
