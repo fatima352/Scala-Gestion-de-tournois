@@ -1,29 +1,41 @@
 // Vue Calendrier (CAL-04, CAL-05). Propriétaire : Personne 2.
 // Maquette « Écran 2 – Calendrier » : matchs de poule groupés par journée.
-// Les boutons Générer et Annuler restent désactivés tant que le domaine Schedule (Personne 2)
-// ne fournit pas generateSchedule et cancelSchedule : il suffira alors de les brancher ici.
 package tournoi.ui
 
 import scalafx.Includes.*
 import scalafx.scene.Node
-import scalafx.scene.control.ScrollPane
+import scalafx.scene.control.{Alert, ButtonType, ScrollPane}
 import scalafx.scene.layout.{HBox, Priority, VBox}
 import tournoi.app.AppState
-import tournoi.domain.Scores
+import tournoi.domain.{Schedule, Scores, Teams}
 import tournoi.domain.Scores.MatchDetails
-import tournoi.model.{Phase, Tournament}
+import tournoi.model.{Phase, Stage, Tournament}
 
 final class ScheduleView(state: AppState, messages: MessageBar):
-  private val pendingReason = "Le module Calendrier (Personne 2) n’est pas encore disponible."
+  private def run(
+      action: Tournament => Either[tournoi.model.TournamentError, Tournament],
+      success: String
+  ): Unit =
+    state.update(action) match
+      case Left(problem) => messages.showError(problem.message)
+      case Right(_)      => messages.showInfo(success)
+
+  private def confirmCancel(): Unit =
+    val alert = new Alert(Alert.AlertType.Confirmation):
+      title = "Annuler le calendrier"
+      headerText = "Annuler le calendrier de poule ?"
+      contentText = "Les matchs de poule seront supprimés."
+    if alert.showAndWait().contains(ButtonType.OK) then
+      run(Schedule.cancelSchedule, "Calendrier annulé.")
 
   private val generateControl = new Style.ExplainedButton(
-    Style.primaryButton("Générer le calendrier")(() => ())
+    Style.primaryButton("Générer le calendrier")(() =>
+      run(Schedule.generateSchedule, "Calendrier généré.")
+    )
   )
   private val cancelControl = new Style.ExplainedButton(
-    Style.secondaryButton("Annuler le calendrier")(() => ())
+    Style.secondaryButton("Annuler le calendrier")(() => confirmCancel())
   )
-  generateControl.setReason(Some(pendingReason))
-  cancelControl.setReason(Some(pendingReason))
 
   private def status(details: MatchDetails): Node =
     details.game.score match
@@ -41,10 +53,17 @@ final class ScheduleView(state: AppState, messages: MessageBar):
         status(details)
       )
 
-  private def dayGroup(day: Int, rows: List[MatchDetails]): VBox =
+  private def dayGroup(tournament: Tournament, day: Int, rows: List[MatchDetails]): VBox =
     new VBox:
       styleClass += "day-group"
-      children = Style.band(s"Journée $day") :: rows.sortBy(_.game.id).map(matchRow)
+      val resting = Schedule.restingTeams(tournament, day)
+      val restLabel = Option
+        .when(resting.nonEmpty)(
+          Style.label(s"Au repos : ${resting.map(_.name).mkString(", ")}", "cell-secondary")
+        )
+        .toList
+      children =
+        List(Style.band(s"Journée $day")) ++ rows.sortBy(_.game.id).map(matchRow) ++ restLabel
 
   private val subtitle = Style.label("", "subtitle")
   private val actions = new HBox
@@ -68,10 +87,21 @@ final class ScheduleView(state: AppState, messages: MessageBar):
   def refresh(tournament: Tournament): Unit =
     val groupMatches = Scores.listMatches(tournament).filter(_.game.phase == Phase.Group)
     val byDay = groupMatches.groupBy(_.game.round).toList.sortBy(_._1)
-    val played = groupMatches.count(_.game.score.isDefined)
+    val (played, unplayed) = Schedule.partitionMatches(tournament)
     subtitle.text =
       if groupMatches.isEmpty then "Aucun calendrier généré"
-      else s"$played / ${groupMatches.size} matchs joués · ${byDay.size} journées"
+      else s"${played.size} / ${played.size + unplayed.size} matchs joués · ${byDay.size} journées"
+    val generateReason =
+      if tournament.stage != Stage.Registration then Some("Les inscriptions sont fermées.")
+      else if !Teams.canStart(tournament) then Some("Il faut entre 4 et 12 équipes.")
+      else None
+    val cancelReason =
+      if tournament.stage != Stage.GroupStage then
+        Some("L’annulation est disponible pendant la poule.")
+      else if played.nonEmpty then Some("Des scores sont déjà saisis.")
+      else None
+    generateControl.setReason(generateReason)
+    cancelControl.setReason(cancelReason)
     actions.children = List(if groupMatches.isEmpty then generateControl else cancelControl)
     days.children =
       if groupMatches.isEmpty then
@@ -81,4 +111,4 @@ final class ScheduleView(state: AppState, messages: MessageBar):
             "empty-text"
           )
         )
-      else byDay.map((day, rows) => dayGroup(day, rows))
+      else byDay.map((day, rows) => dayGroup(tournament, day, rows))
