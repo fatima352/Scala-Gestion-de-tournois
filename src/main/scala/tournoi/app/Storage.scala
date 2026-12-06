@@ -4,13 +4,14 @@ package tournoi.app
 import java.nio.file.{Files, Path, StandardCopyOption}
 import java.util.concurrent.{Executors, TimeUnit}
 import scala.util.Try
-import tournoi.model.{Stage, Tournament}
+import tournoi.domain.Tournaments
+import tournoi.model.Tournament
 import upickle.default.{read, write}
 
 object Storage:
   val defaultPath: Path = Path.of("data", "tournoi.json")
 
-  private val emptyTournament = Tournament("Tournoi de baby-foot", Stage.Registration, Nil, Nil)
+  private val emptyTournament = Tournaments.empty(Tournaments.defaultName)
 
   /** Charge le tournoi ou renvoie un message d’erreur si le fichier est illisible. */
   def load(path: Path = defaultPath): Either[String, Tournament] =
