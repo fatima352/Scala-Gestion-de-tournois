@@ -1,0 +1,8 @@
+Contributeurs du projet Gestionnaire de tournois (Scala)
+
+Nom             Prénom           Email
+Abair Naimi     Fatima Azahara   fatima-azahara.abair-naimi@etu.umontpellier.fr
+Ferhaoui        Amira            amira.ferhaoui@tu.umontpellier.fr
+Matmar          Lysa             lysa.matmar@etu.umontpellier.fr
+Fernadez        Myndie           myndi.fernadez@etu.umontpellier.fr
+Daanoun         Yassine          yassine.daanoun@etu.umontpellier.fr
